@@ -99,7 +99,15 @@
   if (typeof Paddle === "undefined") {
     showError("The payment library could not be loaded. Please check your connection and refresh the page.");
   } else {
-    Paddle.Initialize({ token: PADDLE_CLIENT_TOKEN });
+    Paddle.Initialize({
+      token: PADDLE_CLIENT_TOKEN,
+      eventCallback: function (event) {
+        if (event.name === "checkout.closed" || event.name === "checkout.error") {
+          payButton.disabled = false;
+          payButton.textContent = "Pay securely with Paddle";
+        }
+      }
+    });
     // If Paddle sent the buyer here with a transaction, open it right away.
     if (new URLSearchParams(window.location.search).get("_ptxn")) {
       openCheckout();
