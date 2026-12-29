@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checkout — Solo Handyman Tracker for One-Man Handyman Businesses</title>
+<meta name="description" content="Secure checkout for the Solo Handyman Tracker for One-Man Handyman Businesses spreadsheet, processed by Paddle.">
+<link rel="stylesheet" href="styles.css">
+<script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="index.html">Rent<span>In</span>Rent<span>Out</span></a>
+    <nav class="top">
+      <a href="index.html">Product</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main class="page">
+  <div class="wrap">
+    <div class="checkout-box">
+      <h1>Checkout</h1>
+      <p><strong>Solo Handyman Tracker for One-Man Handyman Businesses</strong><br>
+      Blank spreadsheet + filled sample + one-page start guide, for Excel and Google Sheets.</p>
+      <p class="price">US$ 19.95 <small>one-time</small></p>
+      <p class="price-note">Taxes may apply depending on your country and will be shown before you pay.</p>
+
+      <button class="btn" id="pay-button" type="button">Pay securely with Paddle</button>
+      <p class="error-note" id="checkout-error" hidden></p>
+
+      <p class="secure-note">Payment is processed by Paddle.com as merchant of record. By buying, you agree to our <a href="terms.html">Terms of Service</a> and <a href="refund.html">Refund Policy</a>. See our <a href="privacy.html">Privacy Policy</a>.</p>
+      <p class="secure-note">After payment, your download is sent to your email address.</p>
+    </div>
+  </div>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <nav>
+      <a href="terms.html">Terms of Service</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="refund.html">Refund Policy</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+    <p>Payments are processed by Paddle.com as merchant of record.</p>
+  </div>
+</footer>
+
+<script>
+  var PADDLE_CLIENT_TOKEN = "live_475568266b79396090046adc6b5";
+  var PRICE_ID = "pri_01mb1z0f513m6nw4h07e05d1wp";
+
+  var errorBox = document.getElementById("checkout-error");
+  var payButton = document.getElementById("pay-button");
+
+  function showError(message) {
+    errorBox.textContent = message;
+    errorBox.hidden = false;
+    payButton.disabled = false;
+    payButton.textContent = "Pay securely with Paddle";
+  }
+
+  function openCheckout() {
+    var params = new URLSearchParams(window.location.search);
+    var transactionId = params.get("_ptxn");
+
+    var settings = {
+      displayMode: "overlay",
+      theme: "light",
+      successUrl: window.location.origin + window.location.pathname.replace(/checkout-handyman.html$/, "thanks.html")
+    };
+
+    try {
+      if (transactionId) {
+        // Existing transaction sent by Paddle (default payment link flow).
+        Paddle.Checkout.open({ transactionId: transactionId, settings: settings });
+      } else {
+        Paddle.Checkout.open({
+          items: [{ priceId: PRICE_ID, quantity: 1 }],
+          settings: settings
+        });
+      }
+    } catch (err) {
+      showError("The checkout could not be opened. Please refresh the page and try again, or contact us for help.");
+    }
+  }
+
+  payButton.addEventListener("click", function () {
+    payButton.disabled = true;
+    payButton.textContent = "Opening secure checkout…";
+    errorBox.hidden = true;
+    openCheckout();
+  });
+
+  if (typeof Paddle === "undefined") {
+    showError("The payment library could not be loaded. Please check your connection and refresh the page.");
+  } else {
+    Paddle.Initialize({
+      token: PADDLE_CLIENT_TOKEN,
+      eventCallback: function (event) {
+        if (event.name === "checkout.closed" || event.name === "checkout.error") {
+          payButton.disabled = false;
+          payButton.textContent = "Pay securely with Paddle";
+        }
+      }
+    });
+    // If Paddle sent the buyer here with a transaction, open it right away.
+    if (new URLSearchParams(window.location.search).get("_ptxn")) {
+      openCheckout();
+    }
+  }
+</script>
+
+</body>
+</html>
